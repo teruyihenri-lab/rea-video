@@ -15,10 +15,10 @@ function Film(){
  return <AbsoluteFill style={{background:'#1d2337',overflow:'hidden',fontFamily:'Arial,Helvetica,sans-serif'}}>
  <AbsoluteFill style={pan}>
  <canvas ref={ref} width={W} height={H} style={{width:W,height:H,display:'block'}}/>
- {!comic&&<div style={{position:'absolute',left:32,top:278,width:1016,height:662,overflow:'hidden',borderRadius:3}}><Screen t={t}/></div>}
+ {!comic&&<div style={{position:'absolute',left:35,top:279,width:1010,height:659,overflow:'hidden',borderRadius:3}}><Screen t={t}/></div>}
  </AbsoluteFill>
  {comic&&<div style={{position:'absolute',top:128,left:64,right:64,color:'#ffca94',fontWeight:800,fontSize:49,letterSpacing:2,textShadow:'0 3px 8px #111'}}>BYTE'S NEW GLASSES</div>}
- {cap&&<div style={{position:'absolute',left:60,right:105,top:1464,textAlign:'center',display:'flex',justifyContent:'center',alignItems:'center',minHeight:122,padding:'10px 24px',boxSizing:'border-box',fontSize:cap[2].length>33?49:55,lineHeight:1.10,fontWeight:850,color:'#fff9f0',WebkitTextStroke:'2.2px #171722',paintOrder:'stroke fill',textShadow:'0 3px 5px #111, 0 0 11px #171722',textWrap:'balance'}}>
+ {cap&&<div style={{position:'absolute',left:60,right:105,top:1461,textAlign:'center',display:'flex',justifyContent:'center',alignItems:'center',minHeight:122,padding:'10px 24px',boxSizing:'border-box',fontSize:cap[2].length>33?49:55,lineHeight:1.10,fontWeight:850,color:'#fff9f0',WebkitTextStroke:'2.2px #171722',paintOrder:'stroke fill',textShadow:'0 3px 5px #111, 0 0 11px #171722',textWrap:'balance'}}>
  <span style={{background:'rgba(18,23,36,.40)',borderRadius:12,padding:'5px 13px'}}>{cap[2].split(/\b(PDFs?|OCR|pixels|Nothing|nothing|text|source|page|layout)\b/g).map((w,j)=><span key={j} style={{color:j%2?'#ffcd8b':undefined}}>{w}</span>)}</span></div>}
  </AbsoluteFill>
 }

@@ -1,0 +1,61 @@
+name: PDF vision r001 full production
+on:
+  push:
+    branches: ['chatgpt/pdf-vision-r001']
+    paths: ['.github/workflows/pdf-vision-r001-full.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        include:
+          - scene: '01'
+            range: '0-299'
+          - scene: '02'
+            range: '300-659'
+          - scene: '03'
+            range: '660-1019'
+          - scene: '04'
+            range: '1020-1409'
+          - scene: '05'
+            range: '1410-1799'
+          - scene: '06'
+            range: '1800-2189'
+          - scene: '07'
+            range: '2190-2579'
+          - scene: '08'
+            range: '2580-2939'
+          - scene: '09'
+            range: '2940-3359'
+          - scene: '10'
+            range: '3360-3779'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install original pinned project
+        working-directory: pdf-vision-r001
+        run: npm install
+      - name: Render scene at approved native resolution
+        working-directory: pdf-vision-r001
+        run: |
+          set -o pipefail
+          mkdir -p output
+          npx remotion render src/index.jsx PDFVision output/scene-${{ matrix.scene }}.mp4 --frames=${{ matrix.range }} --codec=h264 --crf=19 --gl=swangle --concurrency=3 --timeout=120000 2>&1 | tee output/render-${{ matrix.scene }}.log
+          test -s output/scene-${{ matrix.scene }}.mp4
+          if [ "${{ matrix.scene }}" = 01 ]; then
+            zip -q -r output/project.zip src package.json package-lock.json
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pdf-vision-r001-scene-${{ matrix.scene }}
+          path: pdf-vision-r001/output/
+          retention-days: 1

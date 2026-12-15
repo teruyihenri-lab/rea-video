@@ -25,13 +25,13 @@ const bar=({x,y,w,p,c=C.teal})=><R x={x} y={y} w={w*p} h={12} fill={c} r={6}/>;
 function SceneContent({i,a,t}){
  const p=e(a/1.1),appear=(delay)=>e((a-delay)/.7);
  if(i===0)return <g><T x={258} y={190} anchor="middle" size={27} fill={C.teal}>A · NATIVE PDF</T><T x={742} y={190} anchor="middle" size={27} fill={C.orange}>B · IMAGE ONLY</T>
- <Doc x={46} y={210} w={424}/><Doc x={530} y={210} w={424}/>
+ <Doc x={46} y={205} w={424}/><Doc x={530} y={205} w={424}/>
  <g opacity={appear(4.7)}><R x={46} y={505} w={424} h={88} fill="#17453f"/><T x={258} y={544} size={34} anchor="middle" fill={C.teal}>4 text lines</T><T x={258} y={574} size={20} anchor="middle" fill={C.white}>Text extracted successfully</T></g>
  <g opacity={appear(6.1)}><R x={530} y={505} w={424} h={88} fill="#593b3c"/><T x={742} y={544} size={34} anchor="middle" fill={C.orange}>0 text lines</T><T x={742} y={574} size={20} anchor="middle">Empty extraction</T></g>
- <T x={500} y={489} size={19} anchor="middle" fill={C.soft}>RENDERED PIXELS MATCH EXACTLY</T></g>;
+ <R x={310} y={478} w={380} h={25} fill={C.bg} r={6}/><T x={500} y={497} size={17} anchor="middle" fill={C.soft}>RENDERED PIXELS MATCH EXACTLY</T></g>;
  if(i===1)return <g><Doc x={33} y={220} w={410} highlight={a>2}/><Result x={548} y={211} w={420} h={285} p={appear(.7)}/>
  <Arrow x1={441} y1={349} x2={540} y2={349} p={appear(1.5)}/>{['A','0','T','X'].map((s,k)=>{let q=(a*.6+k*.24)%1;return <g key={k} opacity={a>1?Math.sin(PI*q):0}><R x={435+q*115} y={302+Math.sin(q*PI)*-50+k*4} w={32} h={32} fill={C.teal} r={6}/><T x={451+q*115} y={325+Math.sin(q*PI)*-50+k*4} size={22} fill={C.ink} anchor="middle">{s}</T></g>})}
- <Pill x={56} y={536} w={365} label="TEXT STORED IN PDF"/><Pill x={574} y={536} w={366} label="MACHINE-READABLE OUTPUT"/>
+ <Pill x={56} y={536} w={365} label="TEXT STORED IN PDF"/><Pill x={574} y={536} w={366} label="EXTRACTED TEXT"/>
  </g>;
  if(i===2){let grid=['001100001110','011110011011','110011011011','110011011011','111111011011','110011011011','110011001110'];return <g><Doc x={32} y={204} w={420} highlight={true}/><R x={52} y={351} w={250} h={38} fill="none" stroke={C.orange} sw={4} r={5}/><Arrow x1={451} y1={349} x2={528} y2={349} c={C.orange} p={appear(1.7)}/><R x={536} y={204} w={428} h={284} fill="#e7e9ef"/><g transform={'translate(566 246) scale('+(0.76+.24*appear(1.5))+')'}>{grid.map((r,j)=>r.split('').map((b,k)=><R key={j+'-'+k} x={k*29} y={j*28} w={28} h={27} fill={b==='1'?'#243c58':'#c6cbd3'} r={1}/>))}</g><T x={750} y={469} size={18} anchor="middle" fill="#435a73">PIXEL ZOOM · ILLUSTRATION</T><R x={32} y={515} w={932} h={75} fill="#593b3c"/><T x={500} y={562} size={37} anchor="middle" fill={C.orange}>Text extraction: empty</T></g>}
  if(i===3)return <g><Doc x={38} y={203} w={410}/><g opacity={a<7.2?1:0}><R x={38} y={203+((a%4)/4)*267} w={410} h={6} fill={C.teal} r={3}/><R x={38} y={203+((a%4)/4)*267-35} w={410} h={35} fill={C.teal} opacity={.12} r={0}/></g>

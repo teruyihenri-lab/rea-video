@@ -2,7 +2,7 @@ name: PDF vision r001 3D proof
 on:
   push:
     branches: ['chatgpt/pdf-vision-r001']
-    paths: ['pdf-vision-r001/**', '.github/workflows/pdf-vision-r001-proof.yml']
+    paths: ['.github/workflows/pdf-vision-r001-proof.yml']
 permissions:
   contents: read
 jobs:
