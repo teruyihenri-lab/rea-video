@@ -1,0 +1,22 @@
+name: Export repository source
+on:
+  push:
+    branches: ['chatgpt/export-repo']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Archive tracked source
+        run: git archive --format=zip --prefix=rea-video/ -o /tmp/rea-video.zip HEAD
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rea-video-source
+          path: /tmp/rea-video.zip
+          retention-days: 1
