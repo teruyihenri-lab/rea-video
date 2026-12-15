@@ -1,0 +1,81 @@
+name: REA local vision check
+on:
+  push:
+    branches: [chatgpt/rea-local-vlm]
+    paths:
+      - .github/workflows/rea-local-vlm.yml
+      - rea_video/local_vlm.py
+      - rea_video/vlm.py
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: rea-local-vlm-check
+  cancel-in-progress: true
+jobs:
+  vision:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      REA_VLM_READER: local
+      REA_VLM_MAX_TOKENS: '8192'
+      OMP_NUM_THREADS: '2'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install REA and prepare a short public sample
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg > /dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get -qq install --no-install-recommends ffmpeg
+          fi
+          python -m pip install --disable-pip-version-check .
+          ffmpeg -v error -ss 1.55 -i docs/cases/videos/dual_role.mp4 -t 1.0 -an -c:v libx264 -preset fast sample.mp4
+      - name: Validate the pinned downloads and distinguish two unseen pixel inputs
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          from rea_video.vlm import make_client
+
+          reader = make_client()
+          print(reader.describe())
+          for rgb, expected in [((245, 5, 5), "red"), ((5, 5, 245), "blue")]:
+              image = Path("swatch.png")
+              Image.new("RGB", (168, 168), rgb).save(image)
+              result = reader.ask_json(
+                  'Classify the dominant color. Return only JSON with a single field "color" set to one of "red", "green", "blue", or "yellow".',
+                  [(image, "image/png")], max_tokens=96)
+              observed = str(result.get("color", "")).strip().lower()
+              print("Observed", observed)
+              if observed != expected:
+                  raise SystemExit("Vision check failed")
+          PY
+      - name: Run REA on the bundled sample and reject silent fallback
+        env:
+          REA_LOCAL_VLM_OFFLINE: '1'
+        run: |
+          set -euo pipefail
+          rea-video --lang en decompose sample.mp4 -o out/vision --lang en --vlm --workers 1 \
+            --no-survey --no-moments --no-whole --no-ocr --no-packaging --no-stems --no-asr --no-speakers
+          rea-video --lang en summary out/vision/breakdown.json
+          rea-video --lang en videomd out/vision --check
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("out/vision/breakdown.json").read_text())
+          info, shots = report["analysis"]["vlm"], report["shots"]
+          if not shots or not info["used"] or info["status"] != "ok" or info["ok_shots"] != len(shots):
+              raise SystemExit("VLM did not process every test shot")
+          for shot in shots:
+              result = shot.get("vlm") or {}
+              if not result.get("description") or not result.get("evidence") or sum(result["label_probs"].values()) < 0.99:
+                  raise SystemExit("Incomplete model response")
+          print("All", len(shots), "test shots have descriptions, visual evidence and normalized probabilities")
+          PY
