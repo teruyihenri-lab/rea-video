@@ -1,6 +1,7 @@
 import React from 'react';
 import {bounds,sceneAt} from './timing';
 const C={ink:'#102034',bg:'#111c2c',white:'#f6f7fb',soft:'#b2c7d7',orange:'#f2a76e',teal:'#71dbbf',red:'#f5ad83',line:'#32455d'};
+const PI=Math.PI;
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),e=v=>1-Math.pow(1-clamp(v),3);
 const R=({x,y,w,h,fill=C.bg,r=12,stroke,sw=2,...p})=><rect x={x} y={y} width={w} height={h} rx={r} fill={fill} stroke={stroke} strokeWidth={sw} {...p}/>;
 const T=({x,y,size=32,fill=C.white,weight=700,anchor='start',children,...p})=><text x={x} y={y} fontFamily="Arial, Helvetica, sans-serif" fontSize={size} fontWeight={weight} fill={fill} textAnchor={anchor} {...p}>{children}</text>;
