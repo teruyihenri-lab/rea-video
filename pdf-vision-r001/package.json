@@ -1,0 +1,16 @@
+{
+  "name": "pdf-vision-r001",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "studio": "remotion studio src/index.jsx",
+    "render": "remotion render src/index.jsx PDFVision output.mp4"
+  },
+  "dependencies": {
+    "remotion": "4.0.550",
+    "@remotion/cli": "4.0.550",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "three": "0.180.0"
+  }
+}
