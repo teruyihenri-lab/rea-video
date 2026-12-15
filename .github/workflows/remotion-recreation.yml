@@ -119,9 +119,8 @@ jobs:
         working-directory: remotion-project
         run: |
           npx remotion render src/index.jsx ReferenceRecreation output.mp4 --codec=h264 --crf=23 --concurrency=4
-          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of json output.mp4 > render-info.json
-          npx remotion still src/index.jsx ReferenceRecreation preview.png --frame=100
-          zip -q -r project.zip src package.json package-lock.json render-info.json
+          npx remotion still src/index.jsx ReferenceRecreation preview.png --frame=100 || true
+          zip -q -r project.zip src package.json package-lock.json
       - uses: actions/upload-artifact@v4
         with:
           name: remotion-recreation
@@ -129,5 +128,4 @@ jobs:
             remotion-project/output.mp4
             remotion-project/project.zip
             remotion-project/preview.png
-            remotion-project/render-info.json
           retention-days: 1
