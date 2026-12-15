@@ -1,0 +1,27 @@
+name: PDF vision r001 offline runtime
+on:
+  push:
+    branches: ['chatgpt/pdf-vision-r001']
+    paths: ['.github/workflows/pdf-vision-r001-runtime.yml']
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install pinned dependencies
+        run: |
+          mkdir -p remotion-runtime
+          cd remotion-runtime
+          npm init -y
+          npm install --save-exact remotion@4.0.550 @remotion/cli@4.0.550 @remotion/renderer@4.0.550 @remotion/bundler@4.0.550 @remotion/media@4.0.550 react@19.3.1 react-dom@19.3.1 three@0.180.0
+          tar -czf ../remotion-runtime.tar.gz package.json package-lock.json node_modules
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pdf-vision-r001-runtime
+          path: remotion-runtime.tar.gz
+          retention-days: 1
