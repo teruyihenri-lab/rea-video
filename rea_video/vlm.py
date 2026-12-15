@@ -1,6 +1,7 @@
 """Image / video readers: Gemini through its own API (gemini.py), or a multimodal model's OpenAI-compatible endpoint.
 
 Config:
+  REA_VLM_READER = local  (Qwen3-VL on loopback with llama.cpp, see docs/local-vlm.md)
   REA_VLM_READER = agy | claude  (an agent CLI on this machine reads every picture itself; used before anything below)
   GEMINI_API_KEY (or GOOGLE_API_KEY), model REA_GEMINI_MODEL
   REA_VLM_BASE_URL / REA_VLM_API_KEY / REA_VLM_MODEL   (a model's own endpoint; used when set)
@@ -49,6 +50,7 @@ class VLMConfig:
     video_part: str = ""  # "" = find out: image_url first, video_url if that is refused
     reasoning_effort: str = ""
     max_tokens_ceiling: int = 16000  # REA_VLM_MAX_TOKENS: how far a cut-off answer's budget may be raised
+    local_id: str = ""  # pinned local backend identity, independent of the ephemeral port
 
     @classmethod
     def from_env(cls) -> "VLMConfig | None":
@@ -63,6 +65,8 @@ class VLMConfig:
                    max_tokens_ceiling=max_tokens_ceiling())
 
     def describe(self) -> str:
+        if self.local_id:
+            return f"{self.models[0]} @ local llama.cpp (frames)"
         host = re.sub(r"^https?://", "", self.base_url).split("/")[0].rsplit("@", 1)[-1]  # 去掉 user:pass@
         return f"{','.join(self.models)} @ {host}"
 
@@ -232,12 +236,17 @@ class VLMClient:
         """The answer text and its finish_reason ("length" = cut off at max_tokens)."""
         body = json.dumps({"model": model, "messages": [{"role": "user", "content": content}],
                            "max_tokens": max_tokens, "temperature": 0.2,
+                           **({"response_format": {"type": "json_object"}} if self.cfg.local_id else {}),
                            **({"reasoning_effort": self.cfg.reasoning_effort} if self.cfg.reasoning_effort else {})}).encode()
         # urllib's default "Python-urllib/x.y" gets a 403 from some gateways, which looks like a bad key
         req = urllib.request.Request(self.cfg.base_url + "/chat/completions", data=body, method="POST",
                                      headers={"Content-Type": "application/json", "Authorization": f"Bearer {self.cfg.api_key}",
                                               "User-Agent": f"rea-video/{__version__}"})
-        with urllib.request.urlopen(req, timeout=self.cfg.timeout) as resp:
+        # Never route a local frame or its ephemeral key through a configured HTTP proxy.
+        open_url = urllib.request.urlopen
+        if self.cfg.local_id:
+            open_url = urllib.request.build_opener(urllib.request.ProxyHandler({})).open
+        with open_url(req, timeout=self.cfg.timeout) as resp:
             data = json.loads(resp.read().decode())
         try:
             choice = data["choices"][0]
@@ -279,7 +288,7 @@ class VLMClient:
     def ask_json(self, prompt: str, media: list[tuple[Path, str]], max_tokens: int = 4096) -> dict:
         # Use the configured order, not self.models: successful fallbacks reorder
         # the latter during a run. Never include the API key in the cache identity.
-        request = {"prompt": prompt, "base_url": self.cfg.base_url.rstrip("/"),
+        request = {"prompt": prompt, "base_url": self.cfg.local_id or self.cfg.base_url.rstrip("/"),
                    "models": self.cfg.models, "max_tokens": max_tokens,
                    **({"reasoning_effort": self.cfg.reasoning_effort} if self.cfg.reasoning_effort else {})}
         h = hashlib.sha1(json.dumps(request, sort_keys=True, ensure_ascii=False).encode())
@@ -712,6 +721,10 @@ def make_client(cache_dir: Path | None = None):
     from . import gemini
 
     reader = os.getenv("REA_VLM_READER", "").strip().lower()
+    if reader == "local":
+        from .local_vlm import client
+
+        return client(cache_dir)
     if reader == "agy":
         from .agy import AgyClient
 
@@ -721,7 +734,7 @@ def make_client(cache_dir: Path | None = None):
 
         return ClaudeClient(cache_dir)
     if reader:
-        raise ValueError(f"REA_VLM_READER must be agy or claude, got {reader!r}")
+        raise ValueError(f"REA_VLM_READER must be local, agy or claude, got {reader!r}")
     cfg = VLMConfig.from_env()
     if cfg is not None:
         return VLMClient(cfg, cache_dir)
