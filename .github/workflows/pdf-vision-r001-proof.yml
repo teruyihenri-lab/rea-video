@@ -1,0 +1,37 @@
+name: PDF vision r001 3D proof
+on:
+  push:
+    branches: ['chatgpt/pdf-vision-r001']
+    paths: ['pdf-vision-r001/**', '.github/workflows/pdf-vision-r001-proof.yml']
+permissions:
+  contents: read
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install original project
+        working-directory: pdf-vision-r001
+        run: npm install
+      - name: Render difficult paper and dialogue action
+        working-directory: pdf-vision-r001
+        run: |
+          set -o pipefail
+          mkdir -p proof
+          npx remotion render src/index.jsx PDFVision proof/proof-visual.mp4 --frames=0-299 --codec=h264 --crf=20 --gl=swiftshader --concurrency=3 --timeout=120000 2>&1 | tee proof/render.log
+          ffprobe -v error -show_streams -show_format -of json proof/proof-visual.mp4 > proof/probe.json
+          ffmpeg -v error -xerror -i proof/proof-visual.mp4 -f null -
+          ffmpeg -y -v error -ss 0.4 -i proof/proof-visual.mp4 -frames:v 1 proof/first.png
+          ffmpeg -y -v error -ss 5.8 -i proof/proof-visual.mp4 -frames:v 1 proof/middle.png
+          ffmpeg -y -v error -ss 8.5 -i proof/proof-visual.mp4 -frames:v 1 proof/last.png
+          zip -q -r proof/project.zip src package.json package-lock.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pdf-vision-r001-proof
+          path: pdf-vision-r001/proof/
+          retention-days: 1
