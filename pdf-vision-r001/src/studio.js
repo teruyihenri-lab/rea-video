@@ -6,7 +6,7 @@ let seed=911; const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294
 const sphere=new T.SphereGeometry(1,28,20), box=new T.BoxGeometry(1,1,1), round=new RoundedBoxGeometry(1,1,1,4,.16), cyl=new T.CylinderGeometry(1,1,1,28), cone=new T.ConeGeometry(1,1,24);
 const materials=new Map();
 function material(color,rough=.52,metal=0){const k=[color,rough,metal].join('|');if(!materials.has(k)) materials.set(k,new T.MeshStandardMaterial({color,roughness:rough,metalness:metal}));return materials.get(k)}
-function m(parent,geo,color,pos,scale,rot=[0,0,0],rough=.52,metal=0){let mesh=new T.Mesh(geo,color?.isMaterial?color:material(color,rough,metal));mesh.position.set(...pos);mesh.scale.set(...scale);mesh.rotation.set(...rot);parent.add(mesh);return mesh}
+function m(parent,geo,color,pos,scale,rot=[0,0,0],rough=.52,metal=0){let mesh=new T.Mesh(geo,color?.isMaterial?color:material(color,rough,metal));mesh.position.set(...pos);mesh.scale.set(...scale);mesh.rotation.set(rot[0]||0,rot[1]||0,rot[2]||0);parent.add(mesh);return mesh}
 const ell=(p,c,pos,s,r=[0,0,0])=>m(p,sphere,c,pos,s,r);
 const rb=(p,c,pos,s,r=[0,0,0],rough=.5,metal=0)=>m(p,round,c,pos,s,r,rough,metal);
 const bx=(p,c,pos,s,r=[0,0,0])=>m(p,box,c,pos,s,r);
@@ -55,5 +55,5 @@ export function createStudio(canvas){seed=911;const renderer=new T.WebGLRenderer
  const shadow=texture(128,128,(c,w,h)=>{let g=c.createRadialGradient(w/2,h/2,4,w/2,h/2,w/2);g.addColorStop(0,'rgba(28,16,30,.46)');g.addColorStop(1,'rgba(28,16,30,0)');c.fillStyle=g;c.fillRect(0,0,w,h)});const shadowMat=new T.MeshBasicMaterial({map:shadow,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});for(let [x,z,s] of [[-1.62,1.28,1.3],[-.15,1.68,1.0],[.94,1.68,1],[1.99,1.68,1],[-1.65,2.52,1.25]])m(scene,new T.PlaneGeometry(s,s*.60),shadowMat,[x,2.775,z],[1,1,1],[-PI/2,0,0]);
  const laptop=group(scene,-1.77,2.81,2.41);rb(laptop,'#6e8093',[0,0,0],[1.36,.06,.80],[],.32,.45);rb(laptop,'#7c91a3',[0,.40,.26],[1.36,.78,.062],[-.15,0,0],.38,.4);ell(laptop,'#b4c6cf',[0,.40,.303],[.075,.075,.013]);rb(scene,'#ece8de',[-.46,2.802,2.83],[.58,.04,.36],[0,.14,0]);rb(scene,'#c19c60',[.12,2.81,2.91],[.32,.037,.13],[0,-.25,0]);
  const host=makeHost(scene),lex=mascot(scene,'Lex',-.17,'#4c94cc',0),iris=mascot(scene,'Iris',.92,'#9774d2',1),byte=mascot(scene,'Byte',2.0,'#e68c49',2);
- return {render(t){for(const a of [host,lex,iris,byte])a.update(t);renderer.render(scene,cam);renderer.getContext().finish();},dispose(){renderer.dispose();scene.traverse(o=>{if(o.isMesh&&o.material?.map)o.material.map.dispose()})}};
+ return {render(t){for(const a of [host,lex,iris,byte])a.update(t);if(t>=55.35&&t<58){cam.position.set(1.85,3.98,6.7);cam.lookAt(1.85,3.55,1.68);cam.fov=33;}else{cam.position.set(0,4.95,18);cam.lookAt(0,4.95,0);cam.fov=30;}cam.updateProjectionMatrix();renderer.render(scene,cam);renderer.getContext().finish();},dispose(){renderer.dispose();scene.traverse(o=>{if(o.isMesh&&o.material?.map)o.material.map.dispose()})}};
 }

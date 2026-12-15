@@ -22,13 +22,13 @@ jobs:
         run: |
           set -o pipefail
           mkdir -p proof
-          npx remotion render src/index.jsx PDFVision proof/proof-visual.mp4 --frames=0-299 --codec=h264 --crf=20 --gl=swiftshader --concurrency=3 --timeout=120000 2>&1 | tee proof/render.log
+          zip -q -r proof/project.zip src package.json package-lock.json
+          npx remotion render src/index.jsx PDFVision proof/proof-visual.mp4 --frames=0-299 --codec=h264 --crf=20 --gl=swangle --concurrency=3 --timeout=120000 2>&1 | tee proof/render.log
           ffprobe -v error -show_streams -show_format -of json proof/proof-visual.mp4 > proof/probe.json
           ffmpeg -v error -xerror -i proof/proof-visual.mp4 -f null -
           ffmpeg -y -v error -ss 0.4 -i proof/proof-visual.mp4 -frames:v 1 proof/first.png
           ffmpeg -y -v error -ss 5.8 -i proof/proof-visual.mp4 -frames:v 1 proof/middle.png
           ffmpeg -y -v error -ss 8.5 -i proof/proof-visual.mp4 -frames:v 1 proof/last.png
-          zip -q -r proof/project.zip src package.json package-lock.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
