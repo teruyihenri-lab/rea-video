@@ -1,0 +1,133 @@
+name: Render original Remotion studio
+on:
+  push:
+    branches: ['chatgpt/remotion-recreation']
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Set up project
+        run: |
+          mkdir -p remotion-project/src
+          cd remotion-project
+          curl -fsSL https://www.remotion.dev/get-started.md -o GET-STARTED.md || true
+          npm init -y
+          npm install --save-exact remotion @remotion/cli react react-dom
+          npm pkg set scripts.dev="remotion studio src/index.jsx" scripts.render="remotion render src/index.jsx ReferenceRecreation output.mp4"
+          cat > src/index.jsx <<'EOF'
+          import React from 'react';
+          import {AbsoluteFill, Composition, registerRoot, useCurrentFrame, useVideoConfig} from 'remotion';
+          
+          const scenes=[
+          [0,'A SNAP.','EMAIL SENT.','EMAIL', 'Your message, sent.'],
+          [4,'ChatGPT’s new trick:','Skydive','START','A new way to work.'],
+          [9,'You talk, and it','uses your computer','SCREEN','Talk while you work.'],
+          [14,'So what can','it do?','SCREEN','A little less clicking.'],
+          [18,'He pours coffee,','it moves his meeting','CAL','Can you move it to tomorrow?'],
+          [24,'He shows it a recipe,','it types the list','LIST','Turn a recipe into a list.'],
+          [29,'Copy how','he asks','MAP','Explain the next step.'],
+          [39,'Couldn’t AI','already do this?','SCREEN','What changes?'],
+          [44,'How long','one task takes','CHART','One task. Three approaches.'],
+          [53,'A little detour','into the sky!','FLY','There’s a hippo!'],
+          [59,'How to','turn it on','TOGGLE','Open Skydive.'],
+          [69,'Try it as','a teacher first','THEME','Where is dark mode?'],
+          [79,'How to','stop it','STOP','Take back control.'],
+          [89,'What does','it cost?','PRICE','Check your plan.'],
+          [104,'Just curious?','Start cheaper','ALT','Compare alternatives.'],
+          [109,'You just need to','know what you want','MAP','Describe the result.'],
+          [114,'Testing','the finger snap','EMAIL','Dear boss…'],
+          [119,'Testing','the finger snap','SENT','Sent!'],
+          ];
+          const R=({x,y,w,h,r=8,fill,stroke,sw=1,...rest})=><rect x={x} y={y} width={w} height={h} rx={r} fill={fill} stroke={stroke} strokeWidth={sw} {...rest}/>;
+          const T=({x,y,s=24,fill='#fff',weight=800,anchor='start',children,...rest})=><text x={x} y={y} fontFamily="Arial, sans-serif" fontSize={s} fontWeight={weight} fill={fill} textAnchor={anchor} {...rest}>{children}</text>;
+          const E=({x,y,rx,ry,fill,...rest})=><ellipse cx={x} cy={y} rx={rx} ry={ry} fill={fill} {...rest}/>;
+          function Mascot({x,y,color,kind,t}){const bounce=Math.sin(t*5+x)*3;return <g transform={`translate(${x} ${y+bounce})`}>
+          <E x={0} y={39} rx={43} ry={8} fill="#291925" opacity=".5"/>
+          <path d="M-25 16 Q-47 20 -44 39 Q-35 47 -16 35 M25 16 Q46 20 44 38 Q34 46 16 35" fill={color}/>
+          {kind==='star'?<path d="M0 -63 L10 -40 L34 -45 L19 -28 L35 -13 L13 -16 L0 4 L-12 -16 L-35 -13 L-19 -28 L-34 -45 L-10 -40Z" fill="#ffbe72"/>:kind==='blue'?<path d="M0 -69 Q-5 -43 -27 -36 Q-5 -34 0 -12 Q6 -35 29 -37 Q6 -46 0 -69" fill="#92dfff"/>:<g fill="none" stroke="#f8f3ed" strokeWidth="4">{[0,60,120].map(a=><ellipse key={a} cx="0" cy="-52" rx="8" ry="17" transform={`rotate(${a} 0 -52)`}/>)}</g>}
+          {kind==='square'?<R x={-34} y={-34} w={68} h={65} r={13} fill="url(#white)"/>:<E x={0} y={0} rx={37} ry={37} fill={kind==='star'?'url(#peach)':'url(#blue)'}/>}
+          <E x={-12} y={-5} rx={5} ry={8} fill="#172333"/><E x={12} y={-5} rx={5} ry={8} fill="#172333"/>
+          <E x={-13} y={-8} rx={1.6} ry={2} fill="white"/><E x={11} y={-8} rx={1.6} ry={2} fill="white"/>
+          <path d="M-8 12 Q0 19 8 12" fill="none" stroke="#293040" strokeWidth="3" strokeLinecap="round"/>
+          <path d="M-34 2 Q-49 10 -41 22 M34 2 Q49 10 41 22" fill="none" stroke={color} strokeWidth="10" strokeLinecap="round"/>
+          </g>}
+          function Host({t}){const mouth=5+Math.abs(Math.sin(t*11))*7;const wave=Math.sin(t*1.6)*8;return <g transform={`translate(0 ${Math.sin(t*2)*2})`}>
+          <path d="M140 550 Q86 546 72 601 L65 706 L244 706 L232 598 Q222 550 175 550Z" fill="url(#shirt)" stroke="#236a67" strokeWidth="2"/>
+          <path d="M82 592 Q59 620 58 667 Q66 682 89 668 L112 615 M216 588 Q240 616 245 654 Q237 670 220 666 L202 615" fill="url(#shirt)"/>
+          <path d="M142 530 L142 562 Q158 580 176 562 L176 530" fill="url(#skin)"/>
+          <E x={159} y={495} rx={46} ry={51} fill="url(#skin)"/>
+          <E x={115} y={500} rx={9} ry={14} fill="#e1a47c"/><E x={203} y={500} rx={9} ry={14} fill="#e1a47c"/>
+          <path d="M112 491 Q99 445 133 438 Q162 424 184 440 Q209 433 207 472 L201 488 Q193 465 179 466 Q149 478 134 460 Q124 465 112 491" fill="url(#hair)"/>
+          <path d="M126 443 Q152 431 176 445" fill="none" stroke="#66516d" strokeWidth="5" strokeLinecap="round"/>
+          <E x={142} y={494} rx={5} ry={7} fill="#241b25"/><E x={181} y={494} rx={5} ry={7} fill="#241b25"/>
+          <path d="M136 482 Q144 478 150 482 M174 482 Q181 478 188 482" stroke="#3b2630" strokeWidth="3" fill="none"/>
+          <E x={163} y={516} rx={10} ry={mouth} fill="#612c33"/><path d="M155 514 L170 514" stroke="#fff3df" strokeWidth="3"/>
+          <path d="M141 564 L158 583 L176 564 M158 583 L158 650" stroke="#a2e3c9" strokeWidth="3" fill="none" opacity=".7"/>
+          <g transform={`rotate(${wave} 219 655)`}><path d="M215 645 Q237 643 246 657 L246 676 L211 676Z" fill="url(#skin)"/></g>
+          </g>}
+          function Screen({kind,t,age}){const p=Math.min(1,age/1.2);const line=(x,y,w,c='#b6c8dd')=><R x={x} y={y} w={w} h={8} r={4} fill={c}/>;
+          if(kind==='CHART')return <g>{[['AI before',.66,'#7883bd'],['With Skydive',.19,'#eb855d'],['A person',.94,'#e1e6e5']].map(([label,v,c],i)=><g key={label}><T x={47} y={302+i*48} s={15}>{label}</T><R x={47} y={311+i*48} w={400*v*p} h={17} fill={c} r={3}/></g>)}</g>;
+          if(kind==='STOP'||kind==='TOGGLE')return <g>{(kind==='STOP'?['Move your mouse','Press Esc twice','Check what is visible']:['Update the app','Open Skydive','Choose the icon']).map((l,i)=><g key={l} opacity={Math.min(1,Math.max(0,(age-i*.4)*3))}><R x={45} y={280+i*48} w={450} h={39} r={7} fill={i%2?'#e98d69':'#edf0ef'}/><R x={53} y={288+i*48} w={23} h={23} r={4} fill="#2a2a3d"/><T x={64} y={305+i*48} s={15} anchor="middle">{i+1}</T><T x={86} y={306+i*48} s={21} fill="#1e2030">{l}</T></g>)}</g>;
+          if(kind==='PRICE'||kind==='ALT')return <g><R x={45} y={281} w={450} h={65} fill="#ea8a64"/><T x={58} y={320} s={28} fill="#242036">{kind==='PRICE'?'ChatGPT Pro':'Compare options'}</T><R x={45} y={360} w={450} h={43} fill="#e6ebeb"/><T x={60} y={387} s={20} fill="#243044">{kind==='PRICE'?'Check current availability':'Start with what you need'}</T></g>;
+          if(kind==='SENT')return <g><R x={45} y={270} w={450} h={153} fill="#9cbbda"/><g transform={`translate(270 344) scale(${.85+.15*p})`}><R x={-116} y={-40} w={232} h={80} fill="#24ab65" r={13}/><T x={0} y={17} s={55} anchor="middle">SENT</T></g></g>;
+          if(kind==='THEME')return <g><R x={45} y={270} w={450} h={153} fill="#e9ebed"/><T x={65} y={301} s={17} fill="#222b3b">Appearance</T>{['Light','Dark','Auto'].map((l,i)=><g key={l}><R x={72+i*140} y={321} w={111} h={62} fill={i===1?'#20283d':'#bfc9dc'} stroke={i===1?'#ef815f':'#9ea9b7'} sw={3}/><T x={128+i*140} y={408} s={15} fill="#232536" anchor="middle">{l}</T></g>)}</g>;
+          return <g><R x={45} y={270} w={450} h={153} fill="#a8c0ce"/><R x={60} y={282} w={420} h={128} fill="#edf1ee" r={6}/><R x={60} y={282} w={420} h={23} fill="#233449" r={4}/>{[0,1,2].map(i=><E key={i} x={72+i*11} y={294} rx={3} ry={3} fill={['#ee886b','#f3c970','#5bbf9a'][i]}/>)}
+          {kind==='MAP'?<g>{[0,1,2,3,4].map(i=><path key={i} d={`M70 ${320+i*17} Q170 ${285+i*25} 240 ${334+i*13} T470 ${325+i*16}`} stroke={i===2?'#d18b6d':'#759baa'} strokeWidth={i===2?5:2} fill="none"/>)}<E x={220+Math.sin(t)*40} y={350} rx={7} ry={7} fill="#ed805e"/></g>:<g><T x={77} y={326} s={15} fill="#233449">{kind==='EMAIL'?'New message':kind==='CAL'?'Calendar':kind==='LIST'?'Shopping list':kind==='START'?'Your workspace':'Ask your assistant'}</T>{[0,1,2].map(i=><g key={i}>{line(78,339+i*18, (100+i*55)*Math.min(1,Math.max(0,(age-i*.25)*3)))}</g>)}<R x={397} y={380} w={65} h={22} fill="#3a8ccc" r={5}/><T x={429} y={395} s={12} anchor="middle">{kind==='EMAIL'?'Send':'Done'}</T></g>}
+          </g>}
+          function Film(){const frame=useCurrentFrame(),{fps}=useVideoConfig(),t=frame/fps;let sc=scenes[0];for(const s of scenes)if(t>=s[0])sc=s;const [start,a,b,kind,caption]=sc,age=t-start;return <AbsoluteFill style={{background:'#27193d'}}><svg viewBox="0 0 540 960" width="100%" height="100%">
+          <defs>
+          <linearGradient id="sky" x2="0" y2="1"><stop stopColor="#38396e"/><stop offset="1" stopColor="#d883bc"/></linearGradient>
+          <linearGradient id="desk" x2="0" y2="1"><stop stopColor="#bd7956"/><stop offset=".13" stopColor="#9b5638"/><stop offset="1" stopColor="#713821"/></linearGradient>
+          <radialGradient id="skin" cx=".35" cy=".25" r=".8"><stop stopColor="#ffe4b2"/><stop offset="1" stopColor="#cf8a60"/></radialGradient>
+          <linearGradient id="shirt" x2="1" y2="1"><stop stopColor="#9ee6c4"/><stop offset=".5" stopColor="#439e91"/><stop offset="1" stopColor="#256761"/></linearGradient>
+          <radialGradient id="hair"><stop stopColor="#4a374a"/><stop offset="1" stopColor="#191722"/></radialGradient>
+          <radialGradient id="peach" cx=".3" cy=".2" r=".85"><stop stopColor="#ffe2a8"/><stop offset="1" stopColor="#e67f51"/></radialGradient>
+          <radialGradient id="blue" cx=".3" cy=".2" r=".85"><stop stopColor="#caeaff"/><stop offset="1" stopColor="#3c74c0"/></radialGradient>
+          <radialGradient id="white" cx=".3" cy=".2" r=".85"><stop stopColor="#fff"/><stop offset="1" stopColor="#a8b6c3"/></radialGradient>
+          </defs>
+          <R x={0} y={0} w={540} h={960} r={0} fill="url(#sky)"/>
+          {Array.from({length:18},(_,i)=>{let x=i*33-15,h=90+(i*79%260),y=660-h;return <g key={i}><R x={x} y={y} w={29} h={h} fill={['#5d426f','#80527f','#4d3e6e'][i%3]} r={0}/>{Array.from({length:Math.floor(h/16)*3},(_,j)=><R key={j} x={x+4+j%3*8} y={y+6+Math.floor(j/3)*16} w={4} h={7} r={1} fill={(i+j)%4?'#e5a5aa':'#f8d68f'} opacity={.35+((i*3+j)%5)*.11}/>)}</g>})}
+          {[0,180,360,540].map(x=><R key={x} x={x-3} y={0} w={6} h={650} r={0} fill="#242238" opacity=".85"/>)}
+          {[52,430,635].map(y=><R key={y} x={0} y={y} w={540} h={7} r={0} fill="#242238"/>)}
+          <R x={0} y={14} w={540} h={12} fill="#141522" r={0}/><R x={50} y={28} w={440} h={7} fill="#1b1b2b" r={0}/>
+          {[80,270,460].map((x,i)=><g key={x}><path d={`M${x} 30 V100`} stroke="#292434" strokeWidth="4"/><R x={x-13} y={97} w={26} h={8} fill="#f3bf79"/></g>)}
+          {kind==='FLY'?<g><E x={420} y={220} rx={45} ry={45} fill="#ffe2a1"/><g transform={`translate(${240+Math.sin(t*2)*20} ${400+Math.cos(t*2)*15}) rotate(-8)`}><E x={0} y={0} rx={113} ry={40} fill="url(#blue)"/><E x={-15} y={-38} rx={51} ry={44} fill="url(#blue)"/><E x={-30} y={-45} rx={7} ry={8} fill="#182739"/><E x={4} y={-45} rx={7} ry={8} fill="#182739"/><path d="M-55 0 L-105 50 L-5 25 L90 44 L62 4Z" fill="#9aabd8"/><R x={-58} y={-88} w={75} h={15} fill="#e34b65"/></g></g>:<g>
+          <path d="M86 29 V143 M454 29 V143" stroke="#292332" strokeWidth="5"/>
+          <R x={24} y={140} w={492} h={300} fill="#13141f" stroke="#34303d" sw={5} r={4}/>
+          <R x={34} y={257} w={472} h={174} fill="#202238" r={1}/>
+          <T x={43} y={186} s={30}>{a}</T><R x={40} y={198} w={Math.min(450,b.length*17+17)} h={41} fill="#e98d69" r={4}/><T x={49} y={228} s={29} fill="#1b1824">{b}</T>
+          <Screen kind={kind} t={t} age={age}/>
+          <Host t={t}/><Mascot x={270} y={642} color="#f0a36c" kind="star" t={t}/><Mascot x={365} y={643} color="#e4ecf2" kind="square" t={t}/><Mascot x={465} y={640} color="#6e9fd6" kind="blue" t={t}/>
+          <R x={0} y={697} w={540} h={263} r={0} fill="url(#desk)"/><R x={0} y={689} w={540} h={18} r={2} fill="#d39670"/>
+          <path d="M31 616 L178 616 L195 687 L49 687Z" fill="#a1a1a9" stroke="#76757f" strokeWidth="3"/><R x={45} y={687} w={154} h={6} r={2} fill="#d1d0d5"/>
+          {Array.from({length:8},(_,i)=><path key={i} d={`M0 ${750+i*27} Q200 ${743+i*27} 540 ${750+i*27}`} stroke="#d3a07e" strokeWidth="1" opacity=".16" fill="none"/>)}
+          <R x={150} y={813} w={240} h={49} r={2} fill="#1f2027" stroke="#d9b17c" sw={3}/><T x={270} y={845} s={24} anchor="middle" letterSpacing="3">AI UPDATES</T>
+          </g>}
+          <T x={270} y={kind==='FLY'?745:731} s={caption.length>30?25:31} anchor="middle" stroke="#22202a" strokeWidth="7" paintOrder="stroke" fill={age<1?'#f8c56d':'#f8f5e9'}>{caption}</T>
+          </svg></AbsoluteFill>}
+          const Root=()=> <Composition id="ReferenceRecreation" component={Film} durationInFrames={3011} fps={24} width={540} height={960}/>;
+          registerRoot(Root);
+          
+          EOF
+      - name: Render video
+        working-directory: remotion-project
+        run: |
+          npx remotion render src/index.jsx ReferenceRecreation output.mp4 --codec=h264 --crf=23 --concurrency=4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate -of json output.mp4 > render-info.json
+          npx remotion still src/index.jsx ReferenceRecreation preview.png --frame=100
+          zip -q -r project.zip src package.json package-lock.json render-info.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: remotion-recreation
+          path: |
+            remotion-project/output.mp4
+            remotion-project/project.zip
+            remotion-project/preview.png
+            remotion-project/render-info.json
+          retention-days: 1
