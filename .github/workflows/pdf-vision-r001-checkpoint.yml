@@ -1,0 +1,26 @@
+name: PDF vision r001 editable checkpoint
+on:
+  push:
+    branches: ['chatgpt/pdf-vision-r001']
+    paths: ['.github/workflows/pdf-vision-r001-checkpoint.yml']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Lock dependencies and export source
+        working-directory: pdf-vision-r001
+        run: |
+          npm install --package-lock-only --ignore-scripts
+          zip -q -r ../pdf-vision-source.zip src package.json package-lock.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pdf-vision-r001-editable-source
+          path: pdf-vision-source.zip
+          retention-days: 1
